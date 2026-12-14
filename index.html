@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7efdf">
+  <title>Una serata italiana ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--cream:#f7efdf;--paper:#fffaf0;--red:#b8322b;--green:#46634a;--ink:#332a23;--gold:#d5a64c}
+    *{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}
+    .page{min-height:100svh;display:none;padding:28px 20px 42px;position:relative;overflow:hidden}
+    .page.active{display:flex;align-items:center;justify-content:center}
+    .wrap{width:min(100%,760px);margin:auto;text-align:center;position:relative;z-index:1}
+    .eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:var(--green);font-weight:700}
+    h1,h2{font-family:'Playfair Display',serif;font-weight:600}
+    h1{font-size:clamp(2.2rem,8vw,4.2rem);line-height:1.08;margin:18px 0}
+    h2{font-size:clamp(2rem,7vw,3.3rem);line-height:1.1;margin:14px 0}
+    p{line-height:1.65}
+    .invite-card{background:var(--paper);border:1px solid #e8dcc5;border-radius:22px;padding:clamp(28px,7vw,58px) 24px;box-shadow:0 18px 55px #60432a12}
+    .date-line{font-size:1.05rem;color:#756454;margin:0 0 28px}
+    .choices{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+    .choice{display:flex;align-items:center;gap:9px;padding:14px 23px;border:1px solid #d9cbb5;border-radius:999px;background:#fffdf8;font-weight:700;cursor:pointer}
+    .choice input{accent-color:var(--red);width:18px;height:18px}
+    .action{border:0;border-radius:999px;padding:15px 28px;background:var(--red);color:white;font:700 1rem 'DM Sans';cursor:pointer;margin-top:24px;box-shadow:0 8px 20px #b8322b30}
+    .action:disabled{opacity:.45;cursor:not-allowed}
+    .error-page{background:#d71920;color:#fff;font-family:monospace;text-align:left}
+    .error-page .wrap{width:min(100%,800px)}
+    .error-page h1{font-family:monospace;font-size:clamp(2rem,9vw,5rem);text-align:center}
+    .error-lines{font-size:clamp(1rem,3vw,1.35rem);font-weight:bold;line-height:2.1;overflow-wrap:anywhere}
+    .italian{background:radial-gradient(circle at 15% 15%,#fff8e9 0 8%,transparent 9%),radial-gradient(circle at 85% 80%,#fff8e9 0 7%,transparent 8%),var(--cream)}
+    .italian:before,.italian:after{content:"";position:absolute;width:220px;height:220px;border:2px dashed #c64b3f55;border-radius:50%;pointer-events:none}
+    .italian:before{top:-115px;left:-95px}.italian:after{bottom:-120px;right:-90px}
+    .tag{display:inline-block;background:#e8eddf;color:var(--green);padding:8px 15px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.08em}
+    .reveal-card{background:var(--paper);border:1px solid #e8dcc5;border-radius:24px;padding:clamp(28px,6vw,54px);box-shadow:0 18px 55px #60432a12}
+    .reveal-card .italian-title{color:var(--red);font-family:'Playfair Display',serif;font-size:clamp(2.3rem,8vw,4.5rem);margin:18px 0 8px}
+    .decor{font-size:1.5rem;letter-spacing:.4em;margin:12px}
+    .pizza-link{display:block;width:180px;height:180px;margin:28px auto 0;border:0;background:transparent;cursor:pointer;transition:transform .2s}
+    .pizza-link:hover{transform:rotate(-8deg) scale(1.05)}
+    .pizza{width:100%;height:100%;filter:drop-shadow(0 9px 5px #5d351b25)}
+    .small-note{font-size:.86rem;color:#847666}
+    .menu-wrap{width:min(100%,850px);margin:auto;position:relative;z-index:1}
+    .menu-head{text-align:center;margin-bottom:25px}
+    .menu-head h2{color:var(--red)}
+    .section{background:var(--paper);border:1px solid #e8dcc5;border-radius:18px;padding:20px;margin:14px 0;text-align:left}
+    .section h3{font-family:'Playfair Display',serif;font-size:1.45rem;margin:0 0 14px;color:var(--green)}
+    .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    .ingredient{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;background:#fffdf8;border:1px solid #eee4d4;border-radius:11px;cursor:pointer;font-size:.94rem}
+    .ingredient input{accent-color:var(--red);width:17px;height:17px;flex:none;margin-top:2px}
+    .ingredient:has(input:checked){border-color:#c45a4e;background:#fff2ec}
+    .halal{display:block;color:var(--green);font-size:.72rem;font-weight:700;margin-top:2px}
+    .base-options{display:flex;flex-wrap:wrap;gap:12px}
+    .base-options .ingredient{flex:1;min-width:190px}
+    .send-area{text-align:center;padding:18px 0 0}
+    .status{min-height:24px;color:var(--green);font-weight:700}
+    .success{background:#e8eddf;border-radius:16px;padding:20px;margin-top:18px}
+    footer{font-size:.78rem;color:#8a7a68;margin-top:20px}
+    @media(max-width:480px){.page{padding:18px 14px 30px}.section{padding:17px}.pizza-link{width:155px;height:155px}}
+  </style>
+</head>
+<body>
+  <main>
+    <section id="invite" class="page active">
+      <div class="wrap invite-card">
+        <div class="eyebrow">Un petit rendez-vous ?</div>
+        <h1>Disponible pour un date<br>le mercredi 16 décembre à 19h&nbsp;?</h1>
+        <p class="date-line">Une soirée à deux, avec une petite surprise à la clé…</p>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="answer" value="yes"> Oui ❤️</label>
+          <label class="choice"><input type="radio" name="answer" value="no"> Non</label>
+        </div>
+        <button id="validate" class="action" disabled>Valider ma réponse</button>
+      </div>
+    </section>
+
+    <section id="error" class="page error-page">
+      <div class="wrap">
+        <h1>⚠ SYSTEM ERROR ⚠</h1>
+        <div class="error-lines" id="error-lines"></div>
+        <p style="text-align:center;font-size:1.1rem">Réponse invalide. Redémarrage en cours…</p>
+      </div>
+    </section>
+
+    <section id="reveal" class="page italian">
+      <div class="wrap reveal-card">
+        <span class="tag">MERCOLEDÌ • 19:00</span>
+        <div class="decor">🍅 🌿 ❤️ 🌿 🍅</div>
+        <div class="eyebrow">La grande révélation</div>
+        <div class="italian-title">Stasera, facciamo la pizza&nbsp;!</div>
+        <p>Au programme : on enfile nos tabliers, on choisit nos ingrédients et on prépare nos pizzas ensemble.</p>
+        <p><strong>Une soirée faite maison, avec une bonne dose d'amour.</strong></p>
+        <div class="decor">✦ BUON APPETITO ✦</div>
+        <button class="pizza-link" id="open-menu" aria-label="Choisir les ingrédients de la pizza">
+          <svg class="pizza" viewBox="0 0 200 200" role="img" aria-label="Illustration d'une pizza">
+            <circle cx="100" cy="100" r="91" fill="#b87936"/>
+            <circle cx="100" cy="100" r="81" fill="#e9b957"/>
+            <circle cx="100" cy="100" r="72" fill="#f8d77e"/>
+            <path d="M47 70 Q100 38 151 76 M36 111 Q93 82 164 119 M64 151 Q102 127 143 151" stroke="#fff1bf" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <g fill="#b8322b"><circle cx="72" cy="73" r="9"/><circle cx="130" cy="83" r="9"/><circle cx="99" cy="122" r="9"/><circle cx="143" cy="133" r="8"/><circle cx="59" cy="126" r="8"/></g>
+            <g fill="#46634a"><ellipse cx="103" cy="65" rx="5" ry="10" transform="rotate(35 103 65)"/><ellipse cx="77" cy="145" rx="5" ry="10" transform="rotate(-35 77 145)"/><ellipse cx="127" cy="111" rx="5" ry="10" transform="rotate(55 127 111)"/></g>
+            <g fill="#fff5df"><circle cx="92" cy="91" r="6"/><circle cx="116" cy="145" r="6"/><circle cx="51" cy="98" r="5"/></g>
+          </svg>
+        </button>
+        <p class="small-note">Clique sur la pizza pour composer la tienne 🍕</p>
+      </div>
+    </section>
+
+    <section id="menu" class="page italian">
+      <div class="menu-wrap">
+        <div class="menu-head">
+          <span class="tag">IL MENU DELLA SERATA</span>
+          <h2>Ta pizza, tes règles 🍕</h2>
+          <p>Choisis autant d'ingrédients que tu veux. Toutes les viandes proposées sont halal.</p>
+        </div>
+        <form id="order-form">
+          <div class="section">
+            <h3>01. La base</h3>
+            <div class="base-options">
+              <label class="ingredient"><input type="radio" name="base" value="Crème fraîche" required> Crème fraîche</label>
+              <label class="ingredient"><input type="radio" name="base" value="Sauce tomate"> Sauce tomate</label>
+            </div>
+          </div>
+          <div class="section"><h3>02. Les fromages</h3><div class="options">
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Mozzarella">Mozzarella</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Burrata">Burrata</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Parmesan">Parmesan</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Chèvre">Chèvre</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Gorgonzola">Gorgonzola</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Emmental">Emmental</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Comté">Comté</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Ricotta">Ricotta</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Feta">Feta</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Raclette">Raclette</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Provolone">Provolone</label>
+          </div></div>
+          <div class="section"><h3>03. Les viandes <span class="halal">100 % HALAL • SANS PORC</span></h3><div class="options">
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Poulet halal"><span>Poulet<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Bœuf haché halal"><span>Bœuf haché<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Kefta halal"><span>Kefta<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Merguez halal"><span>Merguez<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Chorizo de bœuf halal"><span>Chorizo de bœuf<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Jambon de dinde halal"><span>Jambon de dinde<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Dinde fumée halal"><span>Dinde fumée<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Pepperoni de bœuf halal"><span>Pepperoni de bœuf<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Viande kebab halal"><span>Viande kebab<span class="halal">Halal</span></span></label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Boulettes de bœuf halal"><span>Boulettes de bœuf<span class="halal">Halal</span></span></label>
+          </div></div>
+          <div class="section"><h3>04. Les légumes & champignons</h3><div class="options">
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Champignons">Champignons</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Poivrons">Poivrons</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Oignons rouges">Oignons rouges</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Oignons caramélisés">Oignons caramélisés</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Tomates cerises">Tomates cerises</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Courgettes">Courgettes</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Aubergines">Aubergines</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Épinards">Épinards</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Artichauts">Artichauts</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Maïs">Maïs</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Roquette">Roquette</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Olives noires">Olives noires</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Olives vertes">Olives vertes</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Piments doux">Piments doux</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Ail confit">Ail confit</label>
+          </div></div>
+          <div class="section"><h3>05. Sauces & petits extras</h3><div class="options">
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Pesto">Pesto</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Sauce barbecue">Sauce barbecue</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Miel">Miel</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Huile pimentée">Huile pimentée</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Huile d'olive">Huile d'olive</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Basilic frais">Basilic frais</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Origan">Origan</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Piment">Piment</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Crème balsamique">Crème balsamique</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Huile à la truffe">Huile à la truffe</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Câpres">Câpres</label>
+            <label class="ingredient"><input type="checkbox" name="ingredient" value="Roasted garlic">Ail rôti</label>
+          </div></div>
+          <div class="send-area">
+            <button class="action" id="send" type="submit">Envoyer ma commande ❤️</button>
+            <p class="status" id="status" aria-live="polite"></p>
+            <p class="small-note">Commande à destination du chef Joakim • 16 décembre à 19h</p>
+          </div>
+        </form>
+        <footer>Fatto con amore ❤️</footer>
+      </div>
+    </section>
+  </main>
+  <script>
+    const pages = ['invite','error','reveal','menu'];
+    function show(id){pages.forEach(p=>document.getElementById(p).classList.toggle('active',p===id));window.scrollTo(0,0)}
+    const radios=[...document.querySelectorAll('input[name="answer"]')];
+    const validate=document.getElementById('validate');
+    radios.forEach(r=>r.addEventListener('change',()=>validate.disabled=false));
+    validate.addEventListener('click',()=>{
+      const answer=document.querySelector('input[name="answer"]:checked')?.value;
+      if(answer==='yes'){show('reveal');return}
+      if(answer==='no'){
+        show('error');
+        const lines=document.getElementById('error-lines');
+        lines.textContent=Array(9).fill('ERROR 404 — DATE REFUSED — WRONG ANSWER — ERROR').join('\\n');
+        setTimeout(()=>{document.querySelectorAll('input[name="answer"]').forEach(x=>x.checked=false);validate.disabled=true;show('invite')},2400);
+      }
+    });
+    document.getElementById('open-menu').addEventListener('click',()=>show('menu'));
+    document.getElementById('order-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const status=document.getElementById('status'),button=document.getElementById('send');
+      const base=document.querySelector('input[name="base"]:checked')?.value;
+      if(!base){status.textContent='Choisis d’abord une base 🍅';return}
+      const ingredients=[...document.querySelectorAll('input[name="ingredient"]:checked')].map(x=>x.value);
+      button.disabled=true;status.textContent='Envoi de la commande…';
+      try{
+        const res=await fetch('/api/send-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base,ingredients})});
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Une erreur est survenue.');
+        status.textContent='Commande envoyée ! Le chef a été prévenu. ❤️';
+        document.getElementById('order-form').reset();
+      }catch(err){status.textContent='Oups, impossible d’envoyer la commande. Réessaie dans un instant.';button.disabled=false}
+    });
+  </script>
+</body>
+</html>
